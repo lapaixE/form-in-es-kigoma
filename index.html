@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="rw">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ES KIGOMA - Integrated Management System</title>
+    <style>
+        :root { --primary: #1a5c2e; --secondary: #2c3e50; --bg: #f4f7f6; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: var(--bg); margin: 0; padding: 20px; }
+        .container { max-width: 1100px; margin: auto; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 5px 25px rgba(0,0,0,0.1); border-top: 8px solid var(--primary); }
+        
+        /* Navigation Tabs */
+        .tabs { display: flex; gap: 10px; margin-bottom: 25px; border-bottom: 3px solid var(--primary); padding-bottom: 10px; }
+        .tab-btn { padding: 12px 25px; cursor: pointer; border: none; background: #e0e0e0; font-weight: bold; border-radius: 8px; transition: 0.3s; }
+        .tab-btn.active { background: var(--primary); color: white; }
+
+        .content-section { display: none; }
+        .content-section.active { display: block; }
+
+        /* Form Styling */
+        h2 { color: var(--primary); text-align: center; text-transform: uppercase; }
+        .section-title { background: #f1f8f1; color: var(--primary); padding: 10px; margin-top: 25px; font-weight: bold; border-left: 5px solid var(--primary); font-size: 0.9em; }
+        label { display: block; margin-top: 15px; font-weight: 600; color: #333; }
+        input, select, textarea { width: 100%; padding: 12px; margin-top: 5px; border: 1px solid #ccc; border-radius: 8px; box-sizing: border-box; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        
+        /* Buttons */
+        .btn-submit { background: var(--primary); color: white; padding: 18px; width: 100%; border: none; font-size: 18px; font-weight: bold; cursor: pointer; border-radius: 8px; margin-top: 30px; }
+        .btn-excel { background: #217346; color: white; padding: 10px 20px; border: none; cursor: pointer; border-radius: 5px; margin-bottom: 15px; }
+        .btn-delete { background: #e74c3c; color: white; border: none; padding: 8px 12px; cursor: pointer; border-radius: 4px; }
+
+        /* Table */
+        .table-wrap { overflow-x: auto; margin-top: 20px; }
+        table { width: 100%; border-collapse: collapse; min-width: 1200px; font-size: 13px; }
+        th, td { border: 1px solid #ddd; padding: 12px; text-align: left; }
+        th { background: var(--primary); color: white; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="tabs">
+        <button class="tab-btn active" onclick="showTab('register')">📝 KWIYANDIKISHA</button>
+        <button class="tab-btn" onclick="showTab('admin')">🔐 ADMIN PANEL</button>
+    </div>
+
+    <!-- 1. REGISTRATION SECTION -->
+    <div id="register" class="content-section active">
+        <h2>ES KIGOMA - IFISHI YO KWIYANDIKISHA</h2>
+        <form id="admissionForm">
+            <div class="section-title">I. STUDENT IDENTIFICATION</div>
+            <label>Full Name:</label>
+            <input type="text" id="stdName" required>
+            <div class="grid">
+                <div class="box"><label>Email (SmartExam Sync):</label><input type="email" id="stdEmail" required></div>
+                <div class="box"><label>Date of Birth:</label><input type="date" id="dob" required></div>
+            </div>
+            <div class="grid">
+                <div class="box"><label>Gender:</label><select id="gender" required><option value="">-- Select --</option><option>Male</option><option>Female</option></select></div>
+                <div class="box"><label>Passport Photo:</label><input type="file" id="stdPhoto" accept="image/*"></div>
+            </div>
+
+            <div class="section-title">II. RESIDENCE (FULL RWANDA STRUCTURE)</div>
+            <div class="grid">
+                <select id="province" onchange="loadDistricts()" required><option value="">-- Province --</option></select>
+                <select id="district" onchange="loadSectors()" required><option value="">-- District --</option></select>
+            </div>
+            <select id="sector" required style="margin-top:10px;"><option value="">-- Sector --</option></select>
+            <div class="grid" style="margin-top:10px;">
+                <input type="text" id="cell" placeholder="Akagari" required>
+                <input type="text" id="village" placeholder="Umudugudu" required>
+            </div>
+
+            <div class="section-title">III. FAMILY & CONTACT</div>
+            <select id="familyStatus" onchange="toggleFamily()" required>
+                <option value="both">Both Parents Alive</option>
+                <option value="father">Only Father Alive</option>
+                <option value="mother">Only Mother Alive</option>
+                <option value="orphan">Orphan (Guardian)</option>
+            </select>
+            <div id="fatherBox" class="grid" style="margin-top:10px;"><input type="text" id="fName" placeholder="Father's Name"></div>
+            <div id="motherBox" class="grid" style="margin-top:10px;"><input type="text" id="mName" placeholder="Mother's Name"></div>
+            <div id="guardianBox" class="hidden"><input type="text" id="gName" placeholder="Guardian's Name" style="margin-top:10px;"></div>
+            <input type="tel" id="primaryPhone" placeholder="Phone (SMS Confirmation)" required style="margin-top:10px;">
+
+            <div class="section-title">IV. ACADEMIC DOCUMENTS</div>
+            <div class="grid">
+                <div class="box"><label>Result Slip (Photo):</label><input type="file" id="resultSlip" accept="image/*" required></div>
+                <div class="box"><label>Report Card (Photo):</label><input type="file" id="reportCard" accept="image/*" required></div>
+            </div>
+            <select id="combination" required style="margin-top:15px;">
+                <option value="">-- Combination --</option>
+                <option>S1</option><option>S2</option><option>S3</option>
+                <option>MCE</option><option>MPG</option><option>MEG</option><option>HLP</option><option>HGL</option><option>MS2</option><option>ART</option>
+            </select>
+
+            <button type="submit" class="btn-submit">SUBMIT APPLICATION</button>
+        </form>
+    </div>
+
+    <!-- 2. ADMIN SECTION -->
+    <div id="admin" class="content-section">
+        <h2>ADMIN LOGIN</h2>
+        <div id="loginArea" style="max-width: 400px; margin: auto; padding: 25px; border: 1px solid #ddd; border-radius: 10px;">
+            <label>Admin Email:</label>
+            <input type="email" id="adminEmail" placeholder="badking2632006@gmail.com">
+            <label>Password:</label>
+            <input type="password" id="adminPass" placeholder="••••••••">
+            <button onclick="loginAdmin()" class="btn-submit">LOGIN</button>
+        </div>
+
+        <div id="adminData" class="hidden">
+            <div style="display:flex; justify-content: space-between; align-items:center;">
+                <button onclick="exportExcel()" class="btn-excel">📥 Export to Excel</button>
+                <button onclick="location.reload()" style="background:#666; color:white; padding:10px 20px; border:none; cursor:pointer; border-radius:5px;">Logout</button>
+            </div>
+            <div class="table-wrap">
+                <table id="adminTable">
+                    <thead>
+                        <tr><th>ID</th><th>Name</th><th>Email</th><th>Class</th><th>Location</th><th>Phone</th><th>Action</th></tr>
+                    </thead>
+                    <tbody id="tableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// --- RWANDA DATA ---
+const rwanda = {
+    "Kigali City": {
+        "Gasabo": ["Bumbogo","Gatsata","Gikomero","Gisozi","Jabana","Jali","Kacyiru","Kimihurura","Kimironko","Kinyinya","Ndera","Nduba","Remera","Rusororo","Rutunga"],
+        "Kicukiro": ["Gahanga","Gatenga","Gikondo","Kagarama","Kanombe","Kicukiro","Kigarama","Masaka","Niboye","Nyarugunga"],
+        "Nyarugenge": ["Gitega","Kanyinya","Kigali","Kimisagara","Mageragere","Muhima","Nyakabanda","Nyamirambo","Nyarugenge","Rwezamenyo"]
+    },
+    "Eastern Province": {
+        "Bugesera": ["Gashora","Juru","Kamabuye","Ntarama","Nyamata","Nyarugenge","Rilima","Ruhuha","Rweru","Shyara"],
+        "Gatsibo": ["Gasange","Gatsibo","Gitoki","Kabarore","Kageyo","Kiramuruzi","Ngarama","Nyagihanga","Remera","Rugarama","Rwimbogo"],
+        "Kayonza": ["Gahini","Kabare","Kabarondo","Mukarange","Murama","Murundi","Mwiri","Ndego","Nyamirama","Rukara","Ruramira","Rwinkwavu"],
+        "Kirehe": ["Gahara","Gatore","Kigarama","Kigina","Kirehe","Mahama","Mpanga","Musaza","Nasho","Nyamugari","Nyarubuye"],
+        "Ngoma": ["Gashanda","Jarama","Karembo","Kazo","Kibungo","Mugesera","Murama","Mutenderi","Remera","Rukira","Rukumberi","Rurenge","Sake","Zaza"],
+        "Nyagatare": ["Gatunda","Karama","Karangazi","Katabagemu","Kiyombe","Matimba","Mimuli","Mukama","Musheri","Nyagatare","Rukomo","Rwempasha","Rwimiyaga","Tabagwe"],
+        "Rwamagana": ["Fumbwe","Gahengeri","Gishali","Karenge","Kigabiro","Muhazi","Munyaga","Munyiginya","Musha","Muyumbu","Mwulire","Nyakariro","Nzige","Rubona"]
+    },
+    "Northern Province": {
+        "Burera": ["Bungwe","Butaro","Cyanika","Cyeru","Gahunga","Gatebe","Gitovu","Kagogo","Kinoni","Kinyababa","Kivuye","Nemba","Rugarama","Rugendabari","Ruhunde","Rusarabuye","Rwerere"],
+        "Gakenke": ["Busengo","Coko","Cyabingo","Gakenke","Gashenyi","Janja","Kamubuga","Karambo","Kivuruga","Mataba","Minazi","Muhondo","Muyongwe","Muzo","Nemba","Ruli","Rusasa","Rushashi"],
+        "Gicumbi": ["Bukure","Bwisige","Byumba","Cyumba","Giti","Kaniga","Manyagiro","Mukarange","Muko","Mutete","Nyamiyaga","Nyankenke","Rubaya","Rukomo","Rushaki","Rutare","Ruvune","Shangasha"],
+        "Musanze": ["Busogo","Cyuve","Gacaca","Gashaki","Gataraga","Kimonyi","Kinigi","Muhoza","Muko","Musanze","Nkotsi","Nyange","Remera","Rwaza","Shingiro"],
+        "Rulindo": ["Base","Burega","Bushoki","Buyoga","Cyinzuzi","Cyungo","Kinihira","Kisaro","Masoro","Mbogo","Murambi","Ngoma","Ntarabana","Rukozo","Rusiga","Shyorongi","Tumba"]
+    },
+    "Southern Province": {
+        "Gisagara": ["Gikonko","Gishubi","Kansi","Kibilizi","Kigembe","Mamba","Muganza","Mugombwa","Mukindo","Musha","Ndora","Nyanza","Save"],
+        "Huye": ["Gishamvu","Karama","Kigoma","Kinazi","Maraba","Mbazi","Mukura","Ngoma","Ruhashya","Rusatira","Rwaniro","Simbi","Tumba"],
+        "Kamonyi": ["Gacurabwenge","Karama","Kayenzi","Kayumbu","Mugina","Musambira","Ngamba","Nyamiyaga","Nyarubaka","Rugarika","Rukoma","Runda"],
+        "Muhanga": ["Cyeza","Kabacuzi","Kibangu","Kiyumba","Muhanga","Mushishiro","Nyabinoni","Nyamabuye","Nyarusange","Rongi","Rugendabari","Shyogwe"],
+        "Nyamagabe": ["Buruhukiro","Cyanika","Gatare","Kaduha","Kamegeri","Kibirizi","Kibumbwe","Kitabi","Mbazi","Mugano","Musange","Musebeya","Mushubi","Nkomane","Tare","Uwinkingi","Gasaka"],
+        "Nyanza": ["Busasamana","Cyabakamyi","Kibilizi","Kigoma","Mukingo","Muyira","Ntyazo","Nyagisozi","Rwabicuma","Shyira"],
+        "Nyaruguru": ["Busanze","Cyahinda","Kibeho","Kivu","Mata","Muganza","Munini","Ngera","Ngoma","Nyabimata","Nyagisozi","Ruheru","Ruramba","Rusenge"],
+        "Ruhango": ["Bweramana","Byimana","Kabagari","Kinazi","Kinihira","Mbuye","Mwendo","Ntongwe","Ruhango"]
+    },
+    "Western Province": {
+        "Karongi": ["Bwishyura","Gashari","Gishyita","Gitesi","Mubuga","Murambi","Murundi","Mutuntu","Rubengera","Rugabano","Ruganda","Rwankuba","Twumba"],
+        "Ngororero": ["Bwira","Gatumba","Hindiro","Kabaya","Kageyo","Kavumu","Matyazo","Muhanda","Muhororo","Ndaro","Ngororero","Nyange","Sovu"],
+        "Nyabihu": ["Bigogwe","Jenda","Jomba","Kabatwa","Karago","Kintobo","Mukamira","Muringa","Rambura","Rugera","Rurembo","Shyira"],
+        "Nyamasheke": ["Bushekeri","Bushenge","Cyato","Gihombo","Kagano","Kanjongo","Karambi","Karengera","Kirimbi","Macuba","Nyabitekeri","Rangiro","Ruharambuga","Shangi"],
+        "Rubavu": ["Bugeshi","Busasamana","Cyanzarwe","Gisenyi","Kanama","Kanzenze","Mudende","Nyakiriba","Nyamyumba","Nyundo","Rubavu","Rugerero"],
+        "Rusizi": ["Bugarama","Butare","Bweyeye","Gikundamvura","Gashonga","Giheke","Gihundwe","Gitambi","Kamembe","Muganza","Mururu","Nkanka","Nkombo","Nkungu","Nyakabuye","Nyakarenzo","Nzahaha","Rwimbogo"],
+        "Rutsiro": ["Boneza","Gihango","Kigeyo","Kivumu","Manihira","Mukura","Murunda","Musasa","Mushonyi","Mushubati","Nyabirasi","Ruhango","Rusebeya"]
+    }
+};
+
+// --- LOGIC ---
+function showTab(id) {
+    document.querySelectorAll('.content-section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    event.currentTarget.classList.add('active');
+}
+
+window.onload = () => {
+    const provSelect = document.getElementById('province');
+    Object.keys(rwanda).forEach(p => provSelect.innerHTML += `<option value="${p}">${p}</option>`);
+};
+
+function loadDistricts() {
+    const p = document.getElementById('province').value;
+    const d = document.getElementById('district');
+    d.innerHTML = '<option value="">-- District --</option>';
+    document.getElementById('sector').innerHTML = '<option value="">-- Sector --</option>';
+    if(p) Object.keys(rwanda[p]).forEach(dist => d.innerHTML += `<option value="${dist}">${dist}</option>`);
+}
+
+function loadSectors() {
+    const p = document.getElementById('province').value;
+    const dist = document.getElementById('district').value;
+    const s = document.getElementById('sector');
+    s.innerHTML = '<option value="">-- Sector --</option>';
+    if(p && dist) rwanda[p][dist].forEach(sect => s.innerHTML += `<option value="${sect}">${sect}</option>`);
+}
+
+function toggleFamily() {
+    const status = document.getElementById('familyStatus').value;
+    document.getElementById('fatherBox').className = (status === 'mother' || status === 'orphan') ? 'hidden' : '';
+    document.getElementById('motherBox').className = (status === 'father' || status === 'orphan') ? 'hidden' : '';
+    document.getElementById('guardianBox').className = (status === 'orphan') ? '' : 'hidden';
+}
+
+document.getElementById('admissionForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    let db = JSON.parse(localStorage.getItem('esk_master_db')) || [];
+    const regID = `ESEKI/${(db.length + 1).toString().padStart(4, '0')}`;
+    
+    const student = {
+        id: regID,
+        name: document.getElementById('stdName').value,
+        email: document.getElementById('stdEmail').value,
+        class: document.getElementById('combination').value,
+        loc: `${document.getElementById('district').value}/${document.getElementById('sector').value}`,
+        phone: document.getElementById('primaryPhone').value
+    };
+
+    db.push(student);
+    localStorage.setItem('esk_master_db', JSON.stringify(db));
+    alert(`Urakoze ${student.name}!\nUbutumwa bubyemeza bwoherejwe kuri ${student.phone}.\nNimero yawe imuranga ni: ${regID}`);
+    this.reset();
+});
+
+function loginAdmin() {
+    const email = document.getElementById('adminEmail').value;
+    const pass = document.getElementById('adminPass').value;
+    if(email === "badking2632006@gmail.com" && pass === "masengesho123@asafi") {
+        document.getElementById('loginArea').classList.add('hidden');
+        document.getElementById('adminData').classList.remove('hidden');
+        loadTable();
+    } else {
+        alert("Credentials incorrect!");
+    }
+}
+
+function loadTable() {
+    const db = JSON.parse(localStorage.getItem('esk_master_db')) || [];
+    const tbody = document.getElementById('tableBody');
+    tbody.innerHTML = db.map((s, index) => `
+        <tr>
+            <td>${s.id}</td><td>${s.name}</td><td>${s.email}</td><td>${s.class}</td><td>${s.loc}</td><td>${s.phone}</td>
+            <td><button class="btn-delete" onclick="deleteStudent(${index})">Delete</button></td>
+        </tr>`).join('');
+}
+
+function deleteStudent(index) {
+    if(confirm("Confirm Delete?")) {
+        let db = JSON.parse(localStorage.getItem('esk_master_db'));
+        db.splice(index, 1);
+        localStorage.setItem('esk_master_db', JSON.stringify(db));
+        loadTable();
+    }
+}
+
+function exportExcel() {
+    window.open('data:application/vnd.ms-excel,' + encodeURIComponent(document.getElementById('adminTable').outerHTML));
+}
+</script>
+
+</body>
+</html>
